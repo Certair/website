@@ -93,8 +93,8 @@
     <section class="section" id="contact" aria-labelledby="contact-heading">
       <div class="wrap">
         <h2 id="contact-heading">Contact</h2>
-        <p>Email us at <a class="email-link" href="mailto:enquiries@certair.co.uk">enquiries@certair.co.uk</a></p>
-        <p>Or fill in the short form below, which opens a message to us in your own email application.  Nothing is sent until you send it from there.</p>
+        <p class="contact-line">Email us at <a class="email-link" href="mailto:enquiries@certair.co.uk">enquiries@certair.co.uk</a> <button class="copy-button" type="button" id="copy-email" hidden>Copy address</button></p>
+        <p>Or fill in the short form below and choose how to send it.  It opens a message to us in your own email, and nothing is sent until you send it from there.</p>
 
         <form class="enquiry" id="enquiry-form" action="mailto:enquiries@certair.co.uk" method="post" enctype="text/plain">
           <div>
@@ -122,7 +122,11 @@
             <label for="f-message">Your application, or what you would like to tell us</label>
             <textarea id="f-message" name="message" required></textarea>
           </div>
-          <button class="button button--dark" type="submit">Open in my email</button>
+          <div class="enquiry__send">
+            <button class="button button--dark" type="submit">Open in my email app</button>
+            <button class="button button--outline" type="button" id="send-gmail" hidden>Open in Gmail</button>
+          </div>
+          <p class="hint">If neither opens for you, please copy the address above and email us directly.</p>
         </form>
       </div>
     </section>
@@ -137,23 +141,58 @@
   </footer>
 
   <script>
-    document.getElementById("year").textContent = new Date().getFullYear();
+    (function () {
+      var ADDRESS = "enquiries@certair.co.uk";
+      var form = document.getElementById("enquiry-form");
+      var gmail = document.getElementById("send-gmail");
+      var copy = document.getElementById("copy-email");
 
-    document.getElementById("enquiry-form").addEventListener("submit", function (e) {
-      e.preventDefault();
-      var f = e.target.elements;
-      var name = f["name"].value.trim();
-      var org = f["organisation"].value.trim();
-      var subject = "Website enquiry" + (org ? " from " + org : name ? " from " + name : "");
-      var body =
-        "Name: " + name + "\n" +
-        "Organisation: " + org + "\n" +
-        "Role: " + f["role"].value + "\n\n" +
-        f["message"].value.trim() + "\n";
-      window.location.href = "mailto:enquiries@certair.co.uk" +
-        "?subject=" + encodeURIComponent(subject) +
-        "&body=" + encodeURIComponent(body);
-    });
+      document.getElementById("year").textContent = new Date().getFullYear();
+
+      // The message is put together on the visitor's own device and handed to their email.
+      // Nothing is sent to us, or to anyone else, until they press send there.
+      function message() {
+        var f = form.elements;
+        var name = f["name"].value.trim();
+        var org = f["organisation"].value.trim();
+        return {
+          subject: "Website enquiry" + (org ? " from " + org : name ? " from " + name : ""),
+          body:
+            "Name: " + name + "\n" +
+            "Organisation: " + org + "\n" +
+            "Role: " + f["role"].value + "\n\n" +
+            f["message"].value.trim() + "\n"
+        };
+      }
+
+      form.addEventListener("submit", function (e) {
+        e.preventDefault();
+        var m = message();
+        window.location.href = "mailto:" + ADDRESS +
+          "?subject=" + encodeURIComponent(m.subject) +
+          "&body=" + encodeURIComponent(m.body);
+      });
+
+      gmail.hidden = false;
+      gmail.addEventListener("click", function () {
+        if (!form.reportValidity()) { return; }
+        var m = message();
+        window.open("https://mail.google.com/mail/?view=cm&fs=1" +
+          "&to=" + encodeURIComponent(ADDRESS) +
+          "&su=" + encodeURIComponent(m.subject) +
+          "&body=" + encodeURIComponent(m.body), "_blank", "noopener");
+      });
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        copy.hidden = false;
+        copy.addEventListener("click", function () {
+          navigator.clipboard.writeText(ADDRESS).then(function () {
+            copy.textContent = "Copied";
+            setTimeout(function () { copy.textContent = "Copy address"; }, 2000);
+          });
+        });
+      }
+    })();
   </script>
 </body>
 </html>

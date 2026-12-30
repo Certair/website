@@ -214,6 +214,28 @@ a:hover { color: var(--blue-dark); }
 
 .enquiry .button { justify-self: start; }
 
+.enquiry__send { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+
+.button--outline { background: transparent; color: var(--blue); border-color: var(--blue); }
+.button--outline:hover { background: #e8f1f5; color: var(--blue-dark); border-color: var(--blue-dark); }
+
+.contact-line { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.4rem 0.9rem; }
+
+.copy-button {
+  font: inherit;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--blue);
+  background: transparent;
+  border: 1px solid var(--blue);
+  border-radius: 2rem;
+  padding: 0.2rem 0.85rem;
+  cursor: pointer;
+}
+.copy-button:hover { background: #e8f1f5; color: var(--blue-dark); }
+
+[hidden] { display: none !important; }
+
 /* Footer */
 
 .footer {
